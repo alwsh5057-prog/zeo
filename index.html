@@ -10,8 +10,8 @@
 <meta property="og:title" content="Zeo">
 <meta property="og:description" content="Creator">
 <meta property="og:url" content="https://alwsh5057-prog.github.io/zeo/">
-<meta property="og:image" content="https://alwsh5057-prog.github.io/zeo/profile.jpg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://alwsh5057-prog.github.io/zeo/hero-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="profile.jpg">
 <style>
   :root {
@@ -25,32 +25,66 @@
 
   * { box-sizing: border-box; }
 
-  html, body { height: 100%; }
+  html { background: var(--bg); }
 
   body {
     margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
     background:
-      radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, .09), transparent 60%),
-      radial-gradient(90% 60% at 50% 110%, rgba(255, 255, 255, .05), transparent 65%),
+      radial-gradient(120% 70% at 50% -10%, rgba(255, 255, 255, .07), transparent 60%),
+      radial-gradient(90% 60% at 50% 110%, rgba(255, 255, 255, .045), transparent 65%),
       var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
   }
 
+  /* ---- banner ---- */
+  .banner {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    opacity: 1;
+    transition: opacity 1.6s ease;
+    -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 82%, transparent 100%);
+  }
+
+  .banner video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--bg);
+  }
+
+  .banner.is-fading { opacity: 0; }
+
+  .banner.is-gone { opacity: 0; }
+
+  /* ---- profile ---- */
   main {
+    position: relative;
+    z-index: 2;
     width: 100%;
     max-width: 380px;
+    margin: -54px auto 0;
+    padding: 0 20px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
   }
 
   .avatar {
-    width: 118px;
-    height: 118px;
+    width: 108px;
+    height: 108px;
     border-radius: 50%;
     object-fit: cover;
     display: block;
@@ -77,6 +111,7 @@
   }
 
   .links {
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -142,20 +177,37 @@
     transform: translate(-50%, 0);
   }
 
-  @media (min-width: 640px) {
-    .avatar { width: 136px; height: 136px; }
-    main { max-width: 400px; }
+  @media (min-width: 700px) {
+    body { justify-content: center; }
+
+    .avatar { width: 124px; height: 124px; }
+
+    .banner {
+      max-width: 760px;
+      margin: 0 auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      -webkit-mask-image: none;
+              mask-image: none;
+    }
+
+    main { max-width: 400px; margin-top: -62px; padding-bottom: 0; }
     .btn { padding: 16px 20px; font-size: 15.5px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    .banner, .btn, .toast { transition-duration: .01ms; }
   }
 </style>
 </head>
 <body>
+  <div class="banner" id="banner">
+    <video id="hero" src="hero.mp4" poster="hero-poster.jpg" muted playsinline autoplay preload="auto"
+           disablepictureinpicture aria-label="Zeo banner"></video>
+  </div>
+
   <main>
-    <img class="avatar" src="profile.jpg" alt="Zeo" width="118" height="118">
+    <img class="avatar" src="profile.jpg" alt="Zeo" width="108" height="108">
     <h1 id="name">Zeo</h1>
     <p class="tagline" id="tagline">Creator</p>
 
@@ -213,6 +265,34 @@
           });
         }
       });
+
+      /* ---- banner: play once, then fade away ---- */
+      var banner = document.getElementById('banner');
+      var video = document.getElementById('hero');
+      var faded = false;
+      var guard;
+
+      function fadeBanner() {
+        if (faded) return;
+        faded = true;
+        clearTimeout(guard);
+        banner.classList.add('is-fading');
+        setTimeout(function () {
+          banner.classList.add('is-gone');
+          banner.setAttribute('aria-hidden', 'true');
+        }, 1500);
+      }
+
+      if (banner && video) {
+        video.addEventListener('ended', fadeBanner);
+        video.addEventListener('error', function () { setTimeout(fadeBanner, 1200); });
+
+        var p = video.play && video.play();
+        if (p && p.catch) p.catch(function () { /* autoplay blocked: poster stays */ });
+
+        /* safety net: if playback never finishes (blocked, stalled), still fade */
+        guard = setTimeout(fadeBanner, 14000);
+      }
     })();
   </script>
 </body>
