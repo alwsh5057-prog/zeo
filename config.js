@@ -14,6 +14,6 @@ window.ZEO_CONFIG = {
 
   links: {
     tiktok: "https://www.tiktok.com/@zeo_k4",
-    discord: "https://discord.gg/PUT-YOUR-INVITE-CODE"
+    discord: "https://discord.gg/p3zBKtzYC"
   }
 };
