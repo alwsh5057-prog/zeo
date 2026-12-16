@@ -13,7 +13,7 @@ window.ZEO_CONFIG = {
   tagline: "Creator",
 
   links: {
-    tiktok: "https://www.tiktok.com/@PUT-YOUR-USERNAME",
+    tiktok: "https://www.tiktok.com/@zeo_k4",
     discord: "https://discord.gg/PUT-YOUR-INVITE-CODE"
   }
 };
